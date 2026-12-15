@@ -1,3 +1,4 @@
+import { ChainDivider } from '../../components/ChainGraphic';
 import { useRef, useState } from 'react';
 import { Download, Trash2, Upload } from 'lucide-react';
 import { StateBoundary } from '../../components/StateBoundary';
@@ -67,6 +68,7 @@ export function EnvironmentPage() {
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-serif text-2xl font-semibold">Environmental Research</h1>
+        <ChainDivider />
           <p className="max-w-2xl text-muted">
             Independently sourced evidence only. A value cannot be saved without its source, date, period, unit, methodology and boundary. Entries stay in this browser.
           </p>

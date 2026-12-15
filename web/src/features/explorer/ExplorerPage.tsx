@@ -1,3 +1,4 @@
+import { ChainDivider } from '../../components/ChainGraphic';
 import { useState, type ReactNode } from 'react';
 import { Coins, Landmark, Percent, Repeat } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Bar, BarChart } from 'recharts';
@@ -22,6 +23,7 @@ export function ExplorerPage() {
     <section className="space-y-6">
       <header className="space-y-2">
         <h1 className="font-serif text-2xl font-semibold">Network Explorer</h1>
+        <ChainDivider />
         <label className="block text-sm text-muted" htmlFor="network">Network</label>
         <select id="network" value={networkId} onChange={(e) => { setNetworkId(e.target.value); setPool(null); }} className="rounded-md border border-line bg-surface px-3 py-2">
           {SUPPORTED_NETWORKS.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}

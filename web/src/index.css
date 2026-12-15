@@ -74,3 +74,17 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); 
   .report table { min-width: 0 !important; }
   :root, .dark { --bg: #fff; --surface: #fff; --surface-2: #eee; --ink: #000; --muted: #333; --line: #bbb; }
 }
+
+/* Decorative blockchain animations (see ChainGraphic). Disabled for reduced-motion users. */
+@keyframes cl-flow { to { stroke-dashoffset: -20; } }
+@keyframes cl-node { 0%, 100% { opacity: 0.25; transform: scale(1); } 50% { opacity: 0.9; transform: scale(1.6); } }
+@keyframes cl-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes cl-ghost { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.8; } }
+.cl-flow { animation: cl-flow 1.2s linear infinite; }
+.cl-node { transform-box: fill-box; transform-origin: center; animation: cl-node 3s ease-in-out infinite; }
+.cl-float { animation: cl-float 4s ease-in-out infinite; }
+.cl-ghost { animation: cl-ghost 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cl-flow, .cl-node, .cl-float, .cl-ghost { animation: none; }
+}
+@media print { .cl-anim { display: none; } }

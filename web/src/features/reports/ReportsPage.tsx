@@ -1,3 +1,4 @@
+import { ChainDivider } from '../../components/ChainGraphic';
 import { useState } from 'react';
 import { Download, Printer } from 'lucide-react';
 import { StateBoundary } from '../../components/StateBoundary';
@@ -56,6 +57,7 @@ export function ReportsPage() {
     <section className="space-y-6">
       <header className="no-print">
         <h1 className="font-serif text-2xl font-semibold">Research Reports</h1>
+        <ChainDivider />
         <p className="max-w-2xl text-muted">Generates a structured report from the data currently loaded. Nothing is estimated: unavailable data is stated as unavailable.</p>
       </header>
 

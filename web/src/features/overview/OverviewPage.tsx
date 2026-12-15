@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Activity, ArrowRight, BookOpen, FileText, Leaf, Library, Plug, Sprout } from 'lucide-react';
+import { Activity, ArrowRight, BookOpen, FileText, Leaf, Library, Plug } from 'lucide-react';
+import { ChainGraphic } from '../../components/ChainGraphic';
 import { FlagList } from '../../components/FlagList';
 import { StateBoundary } from '../../components/StateBoundary';
 import { coverage, METRICS } from '../../domain/evidence';
@@ -32,20 +33,24 @@ export function OverviewPage() {
 
   return (
     <section className="space-y-8">
-      <div className="relative overflow-hidden rounded-2xl bg-brand p-6 text-brandink md:p-10">
-        <Sprout aria-hidden className="pointer-events-none absolute -right-6 -top-6 h-48 w-48 opacity-10 md:h-64 md:w-64" strokeWidth={1} />
-        <p className="text-xs font-medium uppercase tracking-widest opacity-75">Blockchain sustainability intelligence</p>
-        <h1 className="mt-2 max-w-2xl font-serif text-3xl font-semibold leading-tight md:text-4xl">Understand the environmental footprint of blockchain.</h1>
-        <p className="mt-3 max-w-xl opacity-90">
-          A research workspace that keeps market activity and environmental evidence apart, so one is never mistaken for the other.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link to="/explorer" className="inline-flex items-center gap-2 rounded-md bg-brandink px-4 py-2 text-sm font-medium text-brand hover:opacity-90">
-            Explore Solana <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
-          <Link to="/methodology" className="inline-flex items-center gap-2 rounded-md border border-current px-4 py-2 text-sm font-medium hover:bg-white/10">
-            <BookOpen className="h-4 w-4" aria-hidden /> Read the methodology
-          </Link>
+      <div className="overflow-hidden rounded-2xl bg-brand text-brandink">
+        <div className="grid items-center gap-4 p-6 md:grid-cols-2 md:p-10">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-widest opacity-75">Blockchain sustainability intelligence</p>
+            <h1 className="mt-2 font-serif text-3xl font-semibold leading-tight md:text-4xl">Understand the environmental footprint of blockchain.</h1>
+            <p className="mt-3 opacity-90">
+              A research workspace that keeps market activity and environmental evidence apart, so one is never mistaken for the other.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link to="/explorer" className="inline-flex items-center gap-2 rounded-md bg-brandink px-4 py-2 text-sm font-medium text-brand hover:opacity-90">
+                Explore Solana <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <Link to="/methodology" className="inline-flex items-center gap-2 rounded-md border border-current px-4 py-2 text-sm font-medium hover:bg-white/10">
+                <BookOpen className="h-4 w-4" aria-hidden /> Read the methodology
+              </Link>
+            </div>
+          </div>
+          <ChainGraphic className="mx-auto w-full max-w-md" />
         </div>
       </div>
 
