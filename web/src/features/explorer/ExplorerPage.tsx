@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Coins, Landmark, Percent, Repeat } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Bar, BarChart } from 'recharts';
 import { ApiPanel } from '../../components/ApiPanel';
+import { CountUp, Reveal, usePrefersReducedMotion } from '../../components/motion';
 import { StateBoundary } from '../../components/StateBoundary';
 import { SUPPORTED_NETWORKS } from '../../networks';
 import { historySchema, marketSchema, ohlcvSchema, poolsSchema, useApi, type PoolActivity } from '../../services/api';
@@ -38,16 +39,18 @@ export function ExplorerPage() {
         </p>
       </header>
 
+      <Reveal>
       <ApiPanel title="Market snapshot" state={market}>
         {(m) => (
           <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat icon={<Coins className="h-4 w-4" aria-hidden />} label={`${m.symbol} price (USD)`} value={formatUsd(m.priceUsd)} />
-            <Stat icon={<Landmark className="h-4 w-4" aria-hidden />} label="Market capitalisation (USD)" value={formatUsd(m.marketCapUsd, { compact: true })} />
-            <Stat icon={<Repeat className="h-4 w-4" aria-hidden />} label="24h trading volume (USD)" value={formatUsd(m.volume24hUsd, { compact: true })} />
-            <Stat icon={<Percent className="h-4 w-4" aria-hidden />} label="24h price change" value={formatPct(m.change24hPct)} tone={m.change24hPct === null ? undefined : m.change24hPct < 0 ? 'down' : 'up'} />
+            <Stat icon={<Coins className="h-4 w-4" aria-hidden />} label={`${m.symbol} price (USD)`} value={m.priceUsd} format={(n) => formatUsd(n)} />
+            <Stat icon={<Landmark className="h-4 w-4" aria-hidden />} label="Market capitalisation (USD)" value={m.marketCapUsd} format={(n) => formatUsd(n, { compact: true })} />
+            <Stat icon={<Repeat className="h-4 w-4" aria-hidden />} label="24h trading volume (USD)" value={m.volume24hUsd} format={(n) => formatUsd(n, { compact: true })} />
+            <Stat icon={<Percent className="h-4 w-4" aria-hidden />} label="24h price change" value={m.change24hPct} format={(n) => formatPct(n)} tone={m.change24hPct === null ? undefined : m.change24hPct < 0 ? 'down' : 'up'} />
           </dl>
         )}
       </ApiPanel>
+      </Reveal>
 
       <div>
         <div className="mb-2 flex items-center gap-2" role="group" aria-label="History period">
@@ -87,8 +90,8 @@ export function ExplorerPage() {
                 </tr>
               </thead>
               <tbody>
-                {list.map((p) => (
-                  <tr key={p.address} className={`border-t border-line ${pool?.address === p.address ? 'bg-sage/40' : ''}`}>
+                {list.map((p, idx) => (
+                  <tr key={p.address} style={{ animationDelay: `${Math.min(idx, 20) * 45}ms` }} className={`cl-row border-t border-line ${pool?.address === p.address ? 'bg-sage/40' : ''}`}>
                     <td className="p-2">
                       <button className="text-left font-medium underline" aria-label={`View history for ${p.name}`} onClick={() => setPool(p)}>{p.name}</button>
                     </td>
@@ -129,13 +132,13 @@ function PoolDetail({ networkId, pool }: { networkId: string; pool: PoolActivity
   );
 }
 
-function Stat({ icon, label, value, tone }: { icon: ReactNode; label: string; value: string; tone?: 'up' | 'down' }) {
+function Stat({ icon, label, value, format, tone }: { icon: ReactNode; label: string; value: number | null; format: (n: number | null) => string; tone?: 'up' | 'down' }) {
   return (
-    <div className="rounded-lg bg-surface2 p-3">
+    <div className="cl-card rounded-lg bg-surface2 p-3">
       <dt className="flex items-center gap-2 text-sm text-muted">
         <span className="rounded-md bg-sage p-1 text-accent">{icon}</span> {label}
       </dt>
-      <dd className={`num mt-1 text-xl font-semibold ${tone === 'down' ? 'text-errink' : ''}`}>{value}</dd>
+      <dd className={`num mt-1 font-mono text-xl font-semibold ${tone === 'down' ? 'text-errink' : ''}`}><CountUp value={value} format={format} /></dd>
     </div>
   );
 }
@@ -144,6 +147,7 @@ interface Row { x: string; y: number | null; extra: number | null }
 
 function ChartWithTable({ label, rows, yLabel, extraLabel }: { label: string; rows: Row[]; yLabel: string; extraLabel: string; kind: 'line' }) {
   const [table, setTable] = useState(false);
+  const reduced = usePrefersReducedMotion();
   const axis = 'var(--muted)';
   return (
     <div>
@@ -173,7 +177,7 @@ function ChartWithTable({ label, rows, yLabel, extraLabel }: { label: string; ro
               <XAxis dataKey="x" tick={{ fill: axis, fontSize: 12 }} minTickGap={24} />
               <YAxis tick={{ fill: axis, fontSize: 12 }} domain={['auto', 'auto']} width={64} tickFormatter={(v: number) => formatUsd(v)} />
               <Tooltip formatter={(v: number) => formatUsd(v)} contentStyle={{ background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink)' }} />
-              <Line type="monotone" dataKey="y" name={yLabel} stroke="var(--accent)" strokeWidth={2} dot={false} connectNulls={false} />
+              <Line type="monotone" dataKey="y" name={yLabel} stroke="var(--accent)" strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={!reduced} animationDuration={1200} />
             </LineChart>
           </ResponsiveContainer>
           <ResponsiveContainer width="100%" height={120}>
@@ -181,7 +185,7 @@ function ChartWithTable({ label, rows, yLabel, extraLabel }: { label: string; ro
               <XAxis dataKey="x" hide />
               <YAxis tick={{ fill: axis, fontSize: 12 }} width={64} tickFormatter={(v: number) => formatUsd(v, { compact: true })} />
               <Tooltip formatter={(v: number) => formatUsd(v, { compact: true })} contentStyle={{ background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink)' }} />
-              <Bar dataKey="extra" name={extraLabel} fill="var(--accent)" opacity={0.6} />
+              <Bar dataKey="extra" name={extraLabel} fill="var(--accent)" opacity={0.6} isAnimationActive={!reduced} animationDuration={900} />
             </BarChart>
           </ResponsiveContainer>
         </div>

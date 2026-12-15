@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { AlertTriangle, Inbox, Loader2 } from 'lucide-react';
+import { AlertTriangle, Inbox } from 'lucide-react';
+import { LensLoader } from './motion';
 
 interface Props {
   status: 'loading' | 'error' | 'empty' | 'ready';
@@ -14,7 +15,7 @@ export function StateBoundary({ status, errorMessage, emptyTitle, emptyHint, chi
   if (status === 'loading') {
     return (
       <div role="status" className="flex items-center gap-2 rounded-lg border border-line bg-surface p-6 text-muted">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Loading…
+        <LensLoader /> Loading…
       </div>
     );
   }

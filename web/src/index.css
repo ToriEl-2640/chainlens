@@ -88,3 +88,20 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); 
   .cl-flow, .cl-node, .cl-float, .cl-ghost { animation: none; }
 }
 @media print { .cl-anim { display: none; } }
+
+/* Motion system: scroll reveal, page transition, row highlight, card lift. */
+.cl-reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.6s ease, transform 0.6s ease; transition-delay: var(--d, 0ms); }
+.cl-reveal.cl-in { opacity: 1; transform: none; }
+.cl-card { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+.cl-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(16, 43, 39, 0.12); border-color: var(--accent); }
+@keyframes cl-page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.cl-page { animation: cl-page-in 0.35s ease backwards; }
+@keyframes cl-row-in { from { opacity: 0; transform: translateY(6px); background-color: rgba(52, 211, 153, 0.2); } to { opacity: 1; transform: none; background-color: transparent; } }
+.cl-row { animation: cl-row-in 0.6s ease backwards; }
+@keyframes cl-spin { to { transform: rotate(360deg); } }
+.cl-spin { animation: cl-spin 2.4s linear infinite; transform-origin: 16px 16px; }
+@media (prefers-reduced-motion: reduce) {
+  .cl-reveal { opacity: 1; transform: none; transition: none; }
+  .cl-page, .cl-row, .cl-spin { animation: none; }
+  .cl-card, .cl-card:hover { transition: none; transform: none; }
+}

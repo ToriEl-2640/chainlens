@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { BarChart3, BookOpen, FileText, Leaf, LayoutDashboard, Menu, Moon, Network, Sun, X } from 'lucide-react';
 
 const NAV = [
@@ -33,8 +33,8 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
           end={end}
           onClick={onNavigate}
           className={({ isActive }) =>
-            `flex items-center gap-2 rounded-md px-3 py-2 text-sm ${
-              isActive ? 'bg-brand text-brandink' : 'text-ink hover:bg-surface2'
+            `relative flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors duration-200 before:absolute before:-left-1 before:top-2 before:bottom-2 before:w-1 before:rounded-full before:bg-accent before:transition-opacity before:duration-200 ${
+              isActive ? 'bg-brand text-brandink before:opacity-100' : 'text-ink before:opacity-0 hover:bg-surface2'
             }`
           }
         >
@@ -48,6 +48,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 export function Layout() {
   const [dark, toggle] = useTheme();
   const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
   return (
     <div className="min-h-screen lg:flex">
       <aside className="hidden w-64 shrink-0 border-r border-line bg-surface p-4 lg:block">
@@ -88,7 +89,9 @@ export function Layout() {
           </div>
         ) : null}
         <main className="mx-auto w-full max-w-6xl flex-1 p-4 md:p-8">
-          <Outlet />
+          <div key={pathname} className="cl-page">
+            <Outlet />
+          </div>
         </main>
         <footer className="border-t border-line px-4 py-3 text-xs text-muted">
           ChainLens separates market and ecosystem activity (CoinGecko) from independently sourced environmental research.
