@@ -11,6 +11,10 @@ CoinGecko data describes activity. It does not measure energy use or emissions, 
 
 Built for the CoinGecko x Superteam Long Tail hackathon, Analytics, Data & Media track.
 
+**Live demo:** https://chainlens-fmih.onrender.com/
+
+The free host sleeps when idle, so the first load can take about a minute. The live site starts with no environmental records. To load a sample, open Environmental Research, click Import JSON and choose [`evidence/solana-foundation-2024-09.json`](evidence/solana-foundation-2024-09.json) (download it first from GitHub).
+
 ## Status
 
 | Area | State |
