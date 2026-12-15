@@ -1,0 +1,186 @@
+import { useState } from 'react';
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Bar, BarChart } from 'recharts';
+import { ApiPanel } from '../../components/ApiPanel';
+import { StateBoundary } from '../../components/StateBoundary';
+import { SUPPORTED_NETWORKS } from '../../networks';
+import { historySchema, marketSchema, ohlcvSchema, poolsSchema, useApi, type PoolActivity } from '../../services/api';
+import { formatInt, formatPct, formatUsd } from '../../services/format';
+import { useStatus } from '../../services/useStatus';
+
+export function ExplorerPage() {
+  const status = useStatus();
+  const [networkId, setNetworkId] = useState(SUPPORTED_NETWORKS[0].id);
+  const [days, setDays] = useState(30);
+  const [pool, setPool] = useState<PoolActivity | null>(null);
+
+  const market = useApi(`/api/market/${networkId}`, marketSchema);
+  const history = useApi(`/api/market/${networkId}/history?days=${days}`, historySchema);
+  const pools = useApi(`/api/onchain/${networkId}/pools`, poolsSchema);
+
+  return (
+    <section className="space-y-6">
+      <header className="space-y-2">
+        <h1 className="font-serif text-2xl font-semibold">Network Explorer</h1>
+        <label className="block text-sm text-muted" htmlFor="network">Network</label>
+        <select id="network" value={networkId} onChange={(e) => { setNetworkId(e.target.value); setPool(null); }} className="rounded-md border border-line bg-surface px-3 py-2">
+          {SUPPORTED_NETWORKS.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
+        </select>
+        {status.state === 'ready' && status.status.mode === 'keyless' ? (
+          <p role="note" className="rounded-md bg-infobg p-3 text-sm text-infoink">
+            This server uses CoinGecko's keyless public API, which has very low shared rate limits. Panels may load slowly or show a rate-limit message. Add a Demo API key to the server for steadier access.
+          </p>
+        ) : null}
+        <p className="text-sm text-muted">
+          These are market and ecosystem activity indicators. They do not measure energy use or emissions.
+        </p>
+      </header>
+
+      <ApiPanel title="Market snapshot" state={market}>
+        {(m) => (
+          <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Stat label={`${m.symbol} price (USD)`} value={formatUsd(m.priceUsd)} />
+            <Stat label="Market capitalisation (USD)" value={formatUsd(m.marketCapUsd, { compact: true })} />
+            <Stat label="24h trading volume (USD)" value={formatUsd(m.volume24hUsd, { compact: true })} />
+            <Stat label="24h price change" value={formatPct(m.change24hPct)} />
+          </dl>
+        )}
+      </ApiPanel>
+
+      <div>
+        <div className="mb-2 flex items-center gap-2" role="group" aria-label="History period">
+          <span className="text-sm text-muted">History:</span>
+          {[7, 30, 90].map((d) => (
+            <button key={d} aria-pressed={days === d} onClick={() => setDays(d)} className={`rounded-md border border-line px-3 py-1 text-sm ${days === d ? 'bg-brand text-brandink' : 'hover:bg-surface2'}`}>
+              {d} days
+            </button>
+          ))}
+        </div>
+        <ApiPanel title={`Price history, last ${days} days (USD)`} state={history} emptyWhen={(h) => h.points.length === 0}>
+          {(h) => (
+            <ChartWithTable
+              label="Price history"
+              rows={h.points.map((p) => ({ x: new Date(p.t).toISOString().slice(0, 10), y: p.priceUsd, extra: p.volumeUsd }))}
+              yLabel="Price (USD)"
+              extraLabel="24h volume (USD)"
+              kind="line"
+            />
+          )}
+        </ApiPanel>
+      </div>
+
+      <ApiPanel title="Top Solana DEX pools" state={pools} emptyWhen={(p) => p.length === 0} emptyTitle="No pools returned">
+        {(list) => (
+          <div className="overflow-x-auto" tabIndex={0} aria-label="Pools table">
+            <table className="w-full min-w-[720px] text-left text-sm">
+              <caption className="sr-only">Top pools by network. Select a pool to see its price history.</caption>
+              <thead className="bg-surface2">
+                <tr>
+                  <th className="p-2">Pool</th>
+                  <th className="p-2">DEX</th>
+                  <th className="p-2 text-right">Liquidity (USD)</th>
+                  <th className="p-2 text-right">24h volume (USD)</th>
+                  <th className="p-2 text-right">24h buys / sells</th>
+                  <th className="p-2 text-right">24h price change</th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.map((p) => (
+                  <tr key={p.address} className={`border-t border-line ${pool?.address === p.address ? 'bg-sage/40' : ''}`}>
+                    <td className="p-2">
+                      <button className="text-left font-medium underline" aria-label={`View history for ${p.name}`} onClick={() => setPool(p)}>{p.name}</button>
+                    </td>
+                    <td className="p-2">{p.dex ?? 'Unavailable'}</td>
+                    <td className="num p-2 text-right">{formatUsd(p.liquidityUsd, { compact: true })}</td>
+                    <td className="num p-2 text-right">{formatUsd(p.volume24hUsd, { compact: true })}</td>
+                    <td className="num p-2 text-right">{p.buys24h === null || p.sells24h === null ? 'Unavailable' : `${formatInt(p.buys24h)} / ${formatInt(p.sells24h)}`}</td>
+                    <td className="num p-2 text-right">{formatPct(p.priceChange24hPct)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </ApiPanel>
+
+      {pool ? <PoolDetail networkId={networkId} pool={pool} /> : (
+        <StateBoundary status="empty" emptyTitle="No pool selected" emptyHint="Select a pool above to load its price and volume history.">{null}</StateBoundary>
+      )}
+    </section>
+  );
+}
+
+function PoolDetail({ networkId, pool }: { networkId: string; pool: PoolActivity }) {
+  const ohlcv = useApi(`/api/onchain/${networkId}/pools/${pool.address}/ohlcv?timeframe=day`, ohlcvSchema);
+  return (
+    <ApiPanel title={`${pool.name}: daily price and volume`} state={ohlcv} emptyWhen={(o) => o.candles.length === 0} emptyTitle="No history for this pool">
+      {(o) => (
+        <ChartWithTable
+          label={`${pool.name} daily close`}
+          rows={o.candles.map((c) => ({ x: new Date(c.t * 1000).toISOString().slice(0, 10), y: c.close, extra: c.volumeUsd }))}
+          yLabel="Close (USD)"
+          extraLabel="Volume (USD)"
+          kind="line"
+        />
+      )}
+    </ApiPanel>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="num text-xl font-semibold">{value}</dd>
+    </div>
+  );
+}
+
+interface Row { x: string; y: number | null; extra: number | null }
+
+function ChartWithTable({ label, rows, yLabel, extraLabel }: { label: string; rows: Row[]; yLabel: string; extraLabel: string; kind: 'line' }) {
+  const [table, setTable] = useState(false);
+  const axis = 'var(--muted)';
+  return (
+    <div>
+      <button className="mb-2 rounded-md border border-line px-2 py-1 text-sm hover:bg-surface2" aria-pressed={table} onClick={() => setTable((t) => !t)}>
+        {table ? 'Show chart' : 'Show data table'}
+      </button>
+      {table ? (
+        <div className="max-h-72 overflow-auto" tabIndex={0} aria-label={`${label} data`}>
+          <table className="w-full text-left text-sm">
+            <thead className="sticky top-0 bg-surface2"><tr><th className="p-2">Date</th><th className="p-2 text-right">{yLabel}</th><th className="p-2 text-right">{extraLabel}</th></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.x} className="border-t border-line">
+                  <td className="p-2">{r.x}</td>
+                  <td className="num p-2 text-right">{formatUsd(r.y)}</td>
+                  <td className="num p-2 text-right">{formatUsd(r.extra, { compact: true })}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="space-y-4" role="img" aria-label={`${label} chart. Use the data table button for exact values.`}>
+          <ResponsiveContainer width="100%" height={240}>
+            <LineChart data={rows} margin={{ left: 8, right: 8, top: 8, bottom: 0 }}>
+              <CartesianGrid stroke="var(--line)" strokeDasharray="3 3" />
+              <XAxis dataKey="x" tick={{ fill: axis, fontSize: 12 }} minTickGap={24} />
+              <YAxis tick={{ fill: axis, fontSize: 12 }} domain={['auto', 'auto']} width={64} tickFormatter={(v: number) => formatUsd(v)} />
+              <Tooltip formatter={(v: number) => formatUsd(v)} contentStyle={{ background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink)' }} />
+              <Line type="monotone" dataKey="y" name={yLabel} stroke="var(--accent)" strokeWidth={2} dot={false} connectNulls={false} />
+            </LineChart>
+          </ResponsiveContainer>
+          <ResponsiveContainer width="100%" height={120}>
+            <BarChart data={rows} margin={{ left: 8, right: 8, top: 0, bottom: 0 }}>
+              <XAxis dataKey="x" hide />
+              <YAxis tick={{ fill: axis, fontSize: 12 }} width={64} tickFormatter={(v: number) => formatUsd(v, { compact: true })} />
+              <Tooltip formatter={(v: number) => formatUsd(v, { compact: true })} contentStyle={{ background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink)' }} />
+              <Bar dataKey="extra" name={extraLabel} fill="var(--accent)" opacity={0.6} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+    </div>
+  );
+}

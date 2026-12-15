@@ -1,0 +1,14 @@
+{
+  "name": "chainlens",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "workspaces": ["web", "server"],
+  "scripts": {
+    "dev:web": "npm run dev -w web",
+    "dev:server": "npm run dev -w server",
+    "build": "npm run build -w web",
+    "start": "npm run start -w server",
+    "test": "npm run test -w web && npm run test -w server"
+  }
+}

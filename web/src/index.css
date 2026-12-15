@@ -1,0 +1,76 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Brand palette: Forest #102B27, Emerald #1E4A3D, Sage #D6E9D8, Ivory #F5F5F0 */
+:root {
+  --bg: #f5f5f0;
+  --surface: #ffffff;
+  --surface-2: #ecece4;
+  --ink: #102b27;
+  --muted: #4a5d58;
+  --line: #d4d6cc;
+  --brand: #102b27;
+  --brand-ink: #f5f5f0;
+  --accent: #1e4a3d;
+  --sage: #d6e9d8;
+  --warn-bg: #fdf3d8;
+  --warn-ink: #5c4300;
+  --err-bg: #fbe4e1;
+  --err-ink: #7a1c12;
+  --info-bg: #e3eeee;
+  --info-ink: #1b4a4a;
+}
+.dark {
+  --bg: #0a1816;
+  --surface: #10231f;
+  --surface-2: #17302a;
+  --ink: #eef2ec;
+  --muted: #a9bcb5;
+  --line: #254039;
+  --brand: #d6e9d8;
+  --brand-ink: #102b27;
+  --accent: #8fc7a8;
+  --sage: #1e4a3d;
+  --warn-bg: #3a2f10;
+  --warn-ink: #f3d98a;
+  --err-bg: #4a1d18;
+  --err-ink: #f7b7ae;
+  --info-bg: #17353a;
+  --info-ink: #a8d6d9;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brandink: var(--brand-ink);
+  --color-accent: var(--accent);
+  --color-sage: var(--sage);
+  --color-warnbg: var(--warn-bg);
+  --color-warnink: var(--warn-ink);
+  --color-errbg: var(--err-bg);
+  --color-errink: var(--err-ink);
+  --color-infobg: var(--info-bg);
+  --color-infoink: var(--info-ink);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+}
+
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); }
+.num { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media print {
+  .no-print, aside, header:not(.report header), footer { display: none !important; }
+  body { background: #fff; color: #000; }
+  main { max-width: none !important; padding: 0 !important; }
+  .report { border: 0 !important; background: #fff !important; padding: 0 !important; }
+  .report table { min-width: 0 !important; }
+  :root, .dark { --bg: #fff; --surface: #fff; --surface-2: #eee; --ink: #000; --muted: #333; --line: #bbb; }
+}

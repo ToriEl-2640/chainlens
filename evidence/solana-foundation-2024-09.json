@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "src-solana-foundation-2024-09",
+      "organisation": "Solana Foundation",
+      "title": "Energy Impact Report: September 2024",
+      "url": "https://solana.com/uk/news/energy-use-report-september-2024",
+      "publicationDate": "2024-09-11",
+      "addedAt": "2026-12-15T00:00:00.000Z"
+    }
+  ],
+  "records": [
+    {
+      "id": "rec-solana-energy-2024",
+      "networkId": "solana",
+      "metric": "energy_consumption",
+      "evidenceClass": "published_estimate",
+      "value": 8755,
+      "textValue": null,
+      "unit": "MWh",
+      "measurementPeriod": { "start": "2024-01-01", "end": "2024-12-31" },
+      "publicationDate": "2024-09-11",
+      "sourceId": "src-solana-foundation-2024-09",
+      "methodology": "Projection for calendar year 2024 as of a snapshot on 4 September 2024, taken from the Solana network energy dashboard (climate.solana.com), which the report says is maintained by the Crypto Carbon Ratings Institute. The report does not state the system boundary or detailed assumptions. The report's own comparison table lists a different annual figure for Solana (8,483,906 kWh) without a stated period. Published by the Solana Foundation, which has an interest in the result.",
+      "boundary": "other",
+      "updatedAt": "2026-12-15T00:00:00.000Z"
+    },
+    {
+      "id": "rec-solana-emissions-2024",
+      "networkId": "solana",
+      "metric": "carbon_emissions",
+      "evidenceClass": "published_estimate",
+      "value": 2671,
+      "textValue": null,
+      "unit": "tCO2e",
+      "measurementPeriod": { "start": "2024-01-01", "end": "2024-12-31" },
+      "publicationDate": "2024-09-11",
+      "sourceId": "src-solana-foundation-2024-09",
+      "methodology": "The report states an estimated 2,671 tCO2 for 2024, down from approximately 8,786 tCO2 in 2023. The report writes the unit as tCO2. It attributes the reduction to on-chain purchases of carbon credits and biodiversity credits, so it is unclear whether the figure is net of offsets. The system boundary and calculation method are not stated. Published by the Solana Foundation, which has an interest in the result.",
+      "boundary": "other",
+      "updatedAt": "2026-12-15T00:00:00.000Z"
+    }
+  ]
+}
