@@ -30,6 +30,24 @@ The free host sleeps when idle, so the first load can take about a minute. The l
 
 The environmental evidence repository ships **empty**. Every metric reads "Data unavailable" until someone enters a record from a source they have checked.
 
+## Screenshots
+
+**Overview.** Live Solana metrics from the CoinGecko API, with environmental coverage shown separately.
+
+![ChainLens Overview page with live Solana metrics and a 30-day price chart](docs/screenshots/overview.png)
+
+**Network Explorer.** Market snapshot and price history from CoinGecko (dark theme).
+
+![Network Explorer showing SOL price, market cap, volume and a 30-day price and volume chart](docs/screenshots/explorer.png)
+
+**Environmental Research.** Two published estimates with their source. Everything else reads "Data unavailable".
+
+![Environmental Research page with sourced energy and emissions records and unavailable metrics](docs/screenshots/research.png)
+
+**Research report.** Generated from the data on screen, with CSV export and print-to-PDF.
+
+![Generated Solana research report with executive summary and pools table](docs/screenshots/report.png)
+
 ## How CoinGecko API is used
 
 The server calls CoinGecko and the browser only talks to the server.
