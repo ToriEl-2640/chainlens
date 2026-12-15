@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Coins, Landmark, Percent, Repeat } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Bar, BarChart } from 'recharts';
 import { ApiPanel } from '../../components/ApiPanel';
 import { StateBoundary } from '../../components/StateBoundary';
@@ -38,10 +39,10 @@ export function ExplorerPage() {
       <ApiPanel title="Market snapshot" state={market}>
         {(m) => (
           <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat label={`${m.symbol} price (USD)`} value={formatUsd(m.priceUsd)} />
-            <Stat label="Market capitalisation (USD)" value={formatUsd(m.marketCapUsd, { compact: true })} />
-            <Stat label="24h trading volume (USD)" value={formatUsd(m.volume24hUsd, { compact: true })} />
-            <Stat label="24h price change" value={formatPct(m.change24hPct)} />
+            <Stat icon={<Coins className="h-4 w-4" aria-hidden />} label={`${m.symbol} price (USD)`} value={formatUsd(m.priceUsd)} />
+            <Stat icon={<Landmark className="h-4 w-4" aria-hidden />} label="Market capitalisation (USD)" value={formatUsd(m.marketCapUsd, { compact: true })} />
+            <Stat icon={<Repeat className="h-4 w-4" aria-hidden />} label="24h trading volume (USD)" value={formatUsd(m.volume24hUsd, { compact: true })} />
+            <Stat icon={<Percent className="h-4 w-4" aria-hidden />} label="24h price change" value={formatPct(m.change24hPct)} tone={m.change24hPct === null ? undefined : m.change24hPct < 0 ? 'down' : 'up'} />
           </dl>
         )}
       </ApiPanel>
@@ -126,11 +127,13 @@ function PoolDetail({ networkId, pool }: { networkId: string; pool: PoolActivity
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ icon, label, value, tone }: { icon: ReactNode; label: string; value: string; tone?: 'up' | 'down' }) {
   return (
-    <div>
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="num text-xl font-semibold">{value}</dd>
+    <div className="rounded-lg bg-surface2 p-3">
+      <dt className="flex items-center gap-2 text-sm text-muted">
+        <span className="rounded-md bg-sage p-1 text-accent">{icon}</span> {label}
+      </dt>
+      <dd className={`num mt-1 text-xl font-semibold ${tone === 'down' ? 'text-errink' : ''}`}>{value}</dd>
     </div>
   );
 }

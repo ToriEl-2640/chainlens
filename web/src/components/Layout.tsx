@@ -60,7 +60,9 @@ export function Layout() {
             <button aria-label="Open navigation" aria-expanded={open} className="rounded-md p-2 hover:bg-surface2" onClick={() => setOpen(true)}>
               <Menu className="h-5 w-5" />
             </button>
-            <span className="font-serif text-lg font-semibold">ChainLens</span>
+            <span className="flex items-center gap-2 font-serif text-lg font-semibold">
+              <LogoMark /> ChainLens
+            </span>
           </div>
           <p className="hidden text-sm text-muted lg:block">Understand the environmental footprint of blockchain.</p>
           <button
@@ -98,9 +100,20 @@ export function Layout() {
 
 function Brand() {
   return (
-    <div className="mb-4 hidden lg:block">
-      <p className="font-serif text-xl font-semibold">ChainLens</p>
-      <p className="text-[11px] uppercase tracking-wider text-muted">Blockchain sustainability intelligence</p>
+    <div className="mb-4 hidden items-center gap-3 lg:flex">
+      <LogoMark large />
+      <div>
+        <p className="font-serif text-xl font-semibold leading-tight">ChainLens</p>
+        <p className="text-[10px] uppercase tracking-wider text-muted">Sustainability intelligence</p>
+      </div>
     </div>
+  );
+}
+
+function LogoMark({ large = false }: { large?: boolean }) {
+  return (
+    <span className={`inline-flex items-center justify-center rounded-lg bg-brand text-brandink ${large ? 'h-10 w-10' : 'h-7 w-7'}`} aria-hidden>
+      <Leaf className={large ? 'h-5 w-5' : 'h-4 w-4'} />
+    </span>
   );
 }
