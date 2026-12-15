@@ -74,7 +74,7 @@ export function ExplorerPage() {
         </ApiPanel>
       </div>
 
-      <ApiPanel title="Top Solana DEX pools" state={pools} emptyWhen={(p) => p.length === 0} emptyTitle="No pools returned">
+      <ApiPanel title="Top Solana DEX pools" source="onchain" state={pools} emptyWhen={(p) => p.length === 0} emptyTitle="No pools returned">
         {(list) => (
           <div className="overflow-x-auto" tabIndex={0} aria-label="Pools table">
             <table className="w-full min-w-[720px] text-left text-sm">
@@ -118,7 +118,7 @@ export function ExplorerPage() {
 function PoolDetail({ networkId, pool }: { networkId: string; pool: PoolActivity }) {
   const ohlcv = useApi(`/api/onchain/${networkId}/pools/${pool.address}/ohlcv?timeframe=day`, ohlcvSchema);
   return (
-    <ApiPanel title={`${pool.name}: daily price and volume`} state={ohlcv} emptyWhen={(o) => o.candles.length === 0} emptyTitle="No history for this pool">
+    <ApiPanel title={`${pool.name}: daily price and volume`} source="onchain" state={ohlcv} emptyWhen={(o) => o.candles.length === 0} emptyTitle="No history for this pool">
       {(o) => (
         <ChartWithTable
           label={`${pool.name} daily close`}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AttributionLine } from './Attribution';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { BarChart3, BookOpen, FileText, Leaf, LayoutDashboard, Menu, Moon, Network, Sun, X } from 'lucide-react';
 
@@ -94,7 +95,8 @@ export function Layout() {
           </div>
         </main>
         <footer className="border-t border-line px-4 py-3 text-xs text-muted">
-          ChainLens separates market and ecosystem activity (CoinGecko) from independently sourced environmental research.
+          <p>ChainLens separates market and ecosystem activity from independently sourced environmental research.</p>
+          <AttributionLine />
         </footer>
       </div>
     </div>

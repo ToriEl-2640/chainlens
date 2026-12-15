@@ -15,6 +15,10 @@ Built for the CoinGecko x Superteam Long Tail hackathon, Analytics, Data & Media
 
 The free host sleeps when idle, so the first load can take about a minute. The live site starts with no environmental records. To load a sample, open Environmental Research, click Import JSON and choose [`evidence/solana-foundation-2024-09.json`](evidence/solana-foundation-2024-09.json) (download it first from GitHub).
 
+## Hackathon build
+
+ChainLens is a new project started for the Long Tail hackathon build window (1 to 15 December 2026). It was not an existing project, and no earlier code was reused.
+
 ## Status
 
 | Area | State |
@@ -110,7 +114,9 @@ Deploy to a host that runs Node and supports environment variables (for example 
 
 ## Attribution
 
-Data provided by CoinGecko API. Market and on-chain figures come from CoinGecko and GeckoTerminal. Environmental figures, when present, come from the sources listed on the Methodology & Sources page. CoinGecko does not verify them.
+Data provided by [CoinGecko](https://www.coingecko.com). On-chain data (DEX pools and OHLCV history) provided by [GeckoTerminal](https://www.geckoterminal.com). The credits appear next to the data on each panel, in the page footer and in report references, following the [CoinGecko attribution guide](https://brand.coingecko.com/resources/attribution-guide). ChainLens is an independent project. It is not endorsed by, or partnered with, CoinGecko.
+
+Environmental figures, when present, come from the sources listed on the Methodology & Sources page. CoinGecko does not verify them.
 
 ## Licence
 

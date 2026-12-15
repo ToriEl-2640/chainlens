@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { RefreshCw } from 'lucide-react';
 import type { ApiState } from '../services/api';
-import { Attribution } from './Attribution';
+import { Attribution, type AttributionSource } from './Attribution';
 import { StateBoundary } from './StateBoundary';
 
 interface Props<T> {
@@ -10,10 +10,11 @@ interface Props<T> {
   children: (data: T) => ReactNode;
   emptyWhen?: (data: T) => boolean;
   emptyTitle?: string;
+  source?: AttributionSource;
 }
 
 /** Wraps a CoinGecko-backed view with loading, error, empty, stale and attribution handling. */
-export function ApiPanel<T>({ title, state, children, emptyWhen, emptyTitle }: Props<T>) {
+export function ApiPanel<T>({ title, state, children, emptyWhen, emptyTitle, source = 'market' }: Props<T>) {
   const ready = state.status === 'ready';
   const isEmpty = ready && emptyWhen?.(state.data);
   const forbidden = state.status === 'error' && state.error.code === 'forbidden';
@@ -49,7 +50,7 @@ export function ApiPanel<T>({ title, state, children, emptyWhen, emptyTitle }: P
             ) : null}
             {children(state.data)}
             <div className="mt-3">
-              <Attribution retrievedAt={state.meta.retrievedAt} />
+              <Attribution retrievedAt={state.meta.retrievedAt} source={source} />
             </div>
           </>
         ) : null}

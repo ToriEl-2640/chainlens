@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Activity, ArrowRight, BookOpen, Coins, FileText, Globe2, Leaf, Library, Plug } from 'lucide-react';
 import { ApiPanel } from '../../components/ApiPanel';
+import { AttributionLine } from '../../components/Attribution';
 import { ChainGraphic } from '../../components/ChainGraphic';
 import { FlagList } from '../../components/FlagList';
 import { CountUp, Reveal, usePrefersReducedMotion } from '../../components/motion';
@@ -93,6 +94,8 @@ export function OverviewPage() {
           </Metric>
         </Reveal>
       </div>
+
+      <AttributionLine />
 
       <Reveal>
         <ApiPanel title="Market activity: SOL price, last 30 days (USD)" state={history} emptyWhen={(h) => h.points.length === 0}>

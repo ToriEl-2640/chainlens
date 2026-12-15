@@ -133,7 +133,8 @@ export function buildReport(i: ReportInput): Report {
   ];
 
   const references = [
-    { label: 'Data provided by CoinGecko API', url: 'https://www.coingecko.com/en/api' },
+    { label: 'Data provided by CoinGecko', url: 'https://www.coingecko.com' },
+    { label: 'On-chain data provided by GeckoTerminal', url: 'https://www.geckoterminal.com' },
     ...used.map((s) => ({ label: `${s.organisation}: ${s.title} (${s.publicationDate})`, url: s.url })),
   ];
 

@@ -28,11 +28,13 @@ describe('ExplorerPage', () => {
     const snapshot = await screen.findByRole('region', { name: 'Market snapshot' });
     await within(snapshot).findByText('$12.34');
     expect(within(snapshot).getByText('Unavailable')).toBeInTheDocument(); // null market cap, not 0
-    expect(within(snapshot).getByText('Data provided by CoinGecko API')).toBeInTheDocument();
+    expect(within(snapshot).getByText('CoinGecko')).toBeInTheDocument();
     expect(await screen.findByRole('note')).toHaveTextContent(/keyless public API/);
     const table = await screen.findByLabelText('Pools table');
     expect(within(table).getAllByText('Unavailable').length).toBeGreaterThanOrEqual(4);
     expect(within(table).queryByText('$0.00')).toBeNull();
+    const poolsPanel = screen.getByRole('region', { name: 'Top Solana DEX pools' });
+    expect(within(poolsPanel).getByText('GeckoTerminal')).toBeInTheDocument();
   });
 
   it('shows a plain rate-limit message with retry', async () => {
