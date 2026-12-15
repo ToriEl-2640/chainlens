@@ -1,5 +1,5 @@
 import { ChainDivider } from '../../components/ChainGraphic';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Coins, Landmark, Percent, Repeat } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Bar, BarChart } from 'recharts';
 import { ApiPanel } from '../../components/ApiPanel';
@@ -108,7 +108,7 @@ export function ExplorerPage() {
         )}
       </ApiPanel>
 
-      {pool ? <PoolDetail networkId={networkId} pool={pool} /> : (
+      {pool ? <PoolDetail key={pool.address} networkId={networkId} pool={pool} /> : (
         <StateBoundary status="empty" emptyTitle="No pool selected" emptyHint="Select a pool above to load its price and volume history.">{null}</StateBoundary>
       )}
     </section>
@@ -116,20 +116,53 @@ export function ExplorerPage() {
 }
 
 function PoolDetail({ networkId, pool }: { networkId: string; pool: PoolActivity }) {
-  const ohlcv = useApi(`/api/onchain/${networkId}/pools/${pool.address}/ohlcv?timeframe=day`, ohlcvSchema);
+  // Young pools only have one or two daily candles, so default them to hourly data.
+  const ageDays = pool.createdAt ? (Date.now() - Date.parse(pool.createdAt)) / 86_400_000 : Infinity;
+  const [timeframe, setTimeframe] = useState<'day' | 'hour'>(ageDays < 7 ? 'hour' : 'day');
+  const reduced = usePrefersReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const ohlcv = useApi(`/api/onchain/${networkId}/pools/${pool.address}/ohlcv?timeframe=${timeframe}`, ohlcvSchema);
+
+  useEffect(() => {
+    ref.current?.scrollIntoView?.({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  }, [reduced]);
+
+  const label = timeframe === 'hour' ? 'hourly' : 'daily';
   return (
-    <ApiPanel title={`${pool.name}: daily price and volume`} source="onchain" state={ohlcv} emptyWhen={(o) => o.candles.length === 0} emptyTitle="No history for this pool">
-      {(o) => (
-        <ChartWithTable
-          label={`${pool.name} daily close`}
-          rows={o.candles.map((c) => ({ x: new Date(c.t * 1000).toISOString().slice(0, 10), y: c.close, extra: c.volumeUsd }))}
-          yLabel="Close (USD)"
-          extraLabel="Volume (USD)"
-          kind="line"
-        />
-      )}
-    </ApiPanel>
+    <div ref={ref} className="scroll-mt-4 space-y-2">
+      <div className="flex items-center gap-2" role="group" aria-label="Pool history resolution">
+        <span className="text-sm text-muted">Resolution:</span>
+        {(['hour', 'day'] as const).map((tf) => (
+          <button key={tf} aria-pressed={timeframe === tf} onClick={() => setTimeframe(tf)} className={`rounded-md border border-line px-3 py-1 text-sm ${timeframe === tf ? 'bg-brand text-brandink' : 'hover:bg-surface2'}`}>
+            {tf === 'hour' ? 'Hourly' : 'Daily'}
+          </button>
+        ))}
+      </div>
+      <ApiPanel title={`${pool.name}: ${label} price and volume`} source="onchain" state={ohlcv} emptyWhen={(o) => o.candles.length === 0} emptyTitle="No history for this pool">
+        {(o) => (
+          <>
+            {o.candles.length < 3 ? (
+              <p role="note" className="mb-2 rounded-md bg-infobg p-2 text-sm text-infoink">
+                Only {o.candles.length} {label} data point{o.candles.length === 1 ? '' : 's'} available for this pool. It is probably new. Try the {timeframe === 'day' ? 'hourly' : 'daily'} view.
+              </p>
+            ) : null}
+            <ChartWithTable
+              label={`${pool.name} ${label} close`}
+              rows={o.candles.map((c) => ({ x: stamp(c.t, timeframe), y: c.close, extra: c.volumeUsd }))}
+              yLabel="Close (USD)"
+              extraLabel="Volume (USD)"
+              kind="line"
+            />
+          </>
+        )}
+      </ApiPanel>
+    </div>
   );
+}
+
+function stamp(unixSeconds: number, timeframe: 'day' | 'hour'): string {
+  const iso = new Date(unixSeconds * 1000).toISOString();
+  return timeframe === 'hour' ? `${iso.slice(5, 10)} ${iso.slice(11, 16)}` : iso.slice(0, 10);
 }
 
 function Stat({ icon, label, value, format, tone }: { icon: ReactNode; label: string; value: number | null; format: (n: number | null) => string; tone?: 'up' | 'down' }) {
@@ -177,7 +210,7 @@ function ChartWithTable({ label, rows, yLabel, extraLabel }: { label: string; ro
               <XAxis dataKey="x" tick={{ fill: axis, fontSize: 12 }} minTickGap={24} />
               <YAxis tick={{ fill: axis, fontSize: 12 }} domain={['auto', 'auto']} width={64} tickFormatter={(v: number) => formatUsd(v)} />
               <Tooltip formatter={(v: number) => formatUsd(v)} contentStyle={{ background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--ink)' }} />
-              <Line type="monotone" dataKey="y" name={yLabel} stroke="var(--accent)" strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={!reduced} animationDuration={1200} />
+              <Line type="monotone" dataKey="y" name={yLabel} stroke="var(--accent)" strokeWidth={2} dot={rows.length < 20} connectNulls={false} isAnimationActive={!reduced} animationDuration={1200} />
             </LineChart>
           </ResponsiveContainer>
           <ResponsiveContainer width="100%" height={120}>

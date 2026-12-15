@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ExplorerPage } from './ExplorerPage';
 
@@ -59,5 +59,42 @@ describe('ExplorerPage', () => {
     render(<ExplorerPage />);
     const snapshot = await screen.findByRole('region', { name: 'Market snapshot' });
     await waitFor(() => expect(within(snapshot).getByRole('alert')).toHaveTextContent(/unexpected format/));
+  });
+});
+
+describe('pool detail', () => {
+  const recentIso = new Date(Date.now() - 3 * 3600_000).toISOString();
+  const young = [{ address: 'P1', name: 'NEW / SOL', dex: 'x', liquidityUsd: 10, volume24hUsd: 20, buys24h: 1, sells24h: 2, priceChange24hPct: 1, createdAt: recentIso }];
+
+  function stub(candles: unknown[]) {
+    const calls: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      calls.push(url);
+      if (url.includes('/api/status')) return new Response(JSON.stringify({ configured: true, mode: 'demo', reachable: true }));
+      if (url.includes('/ohlcv')) return ok({ timeframe: 'hour', candles });
+      if (url.includes('/history')) return ok({ days: 30, points: [] });
+      if (url.includes('/onchain/solana/pools')) return ok(young);
+      return ok(market);
+    }));
+    return calls;
+  }
+
+  it('loads hourly data for a young pool and warns when there are few points', async () => {
+    const calls = stub([{ t: 1_700_000_000, open: 1, high: 2, low: 1, close: 1.5, volumeUsd: 9 }]);
+    render(<ExplorerPage />);
+    fireEvent.click(await screen.findByRole('button', { name: /View history for NEW \/ SOL/ }));
+    const panel = await screen.findByRole('region', { name: /NEW \/ SOL: hourly price and volume/ });
+    expect(calls.some((u) => u.includes('/ohlcv?timeframe=hour'))).toBe(true);
+    expect(await within(panel).findByRole('note')).toHaveTextContent(/Only 1 hourly data point/);
+    expect(within(panel).getByText('GeckoTerminal')).toBeInTheDocument();
+  });
+
+  it('switches to daily on request', async () => {
+    const calls = stub([{ t: 1_700_000_000, open: 1, high: 2, low: 1, close: 1.5, volumeUsd: 9 }]);
+    render(<ExplorerPage />);
+    fireEvent.click(await screen.findByRole('button', { name: /View history for NEW \/ SOL/ }));
+    await screen.findByRole('region', { name: /hourly price and volume/ });
+    fireEvent.click(screen.getByRole('button', { name: 'Daily' }));
+    await waitFor(() => expect(calls.some((u) => u.includes('/ohlcv?timeframe=day'))).toBe(true));
   });
 });
