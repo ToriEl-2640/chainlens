@@ -5,11 +5,13 @@ import { ExplorerPage } from './features/explorer/ExplorerPage';
 import { EnvironmentPage } from './features/environment/EnvironmentPage';
 import { MethodologyPage } from './features/methodology/MethodologyPage';
 import { ReportsPage } from './features/reports/ReportsPage';
+import { IntroPage } from './features/intro/IntroPage';
 import { NotBuiltPage } from './features/placeholder/NotBuiltPage';
 
 export function App() {
   return (
     <Routes>
+      <Route path="intro" element={<IntroPage />} />
       <Route element={<Layout />}>
         <Route index element={<OverviewPage />} />
         <Route path="explorer" element={<ExplorerPage />} />
